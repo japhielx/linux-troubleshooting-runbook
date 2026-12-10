@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Linux &amp; Web Server Troubleshooting Runbook</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <p class="eyebrow">Server Operations &amp; Triage Lab</p>
+        <h1>Linux &amp; Web Server Troubleshooting <span>Runbook</span></h1>
+        <p class="subtitle">
+          Structured triage guide and diagnostic checklist for HTTP status codes
+          (<code>403</code>, <code>404</code>, <code>500</code>,
+          <code>502</code>, <code>503</code>), redirect loops,
+          <code>.htaccess</code> rules, file permissions, and SSL/TLS checks.
+        </p>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="card" aria-labelledby="http-heading">
+        <h2 id="http-heading">1. HTTP Status Codes &amp; Quick Triage</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Typical Meaning</th>
+                <th>First Diagnostic Check</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>403</code></td>
+                <td>
+                  Forbidden—server or rule blocks access to the requested path.
+                </td>
+                <td>
+                  Check directory/file permissions (<code>755</code> /
+                  <code>644</code>), index file presence, and
+                  <code>.htaccess</code> or IP/WAF deny rules.
+                </td>
+              </tr>
+              <tr>
+                <td><code>404</code></td>
+                <td>
+                  Not Found—resource missing or rewrite rules not routing
+                  cleanly.
+                </td>
+                <td>
+                  Verify document root path, file existence, and
+                  front-controller rewrite rules (such as WordPress permalinks).
+                </td>
+              </tr>
+              <tr>
+                <td><code>500</code></td>
+                <td>
+                  Internal Server Error—server/app fault or syntax error in
+                  config.
+                </td>
+                <td>
+                  Inspect web/PHP error logs, test temporarily renaming
+                  <code>.htaccess</code>, and check PHP syntax or memory limits.
+                </td>
+              </tr>
+              <tr>
+                <td><code>502</code></td>
+                <td>
+                  Bad Gateway—upstream/proxy (such as PHP-FPM or reverse proxy)
+                  returned an invalid response.
+                </td>
+                <td>
+                  Check upstream service status, socket/port connectivity,
+                  timeouts, and reverse-proxy/CDN origin settings.
+                </td>
+              </tr>
+              <tr>
+                <td><code>503</code></td>
+                <td>
+                  Service Unavailable—server or app temporarily overloaded or in
+                  maintenance mode.
+                </td>
+                <td>
+                  Check CPU/RAM/process limits, concurrency caps, maintenance
+                  flags, and upstream worker availability.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="checklist-heading">
+        <div class="section-top">
+          <h2 id="checklist-heading">2. Server &amp; SSL Triage Checklist</h2>
+          <span id="progress-badge" class="badge">0 / 6 Completed (0%)</span>
+        </div>
+        <ul id="checklist" class="checklist">
+          <li>
+            <label>
+              <input type="checkbox" class="check-item" />
+              <span
+                >Confirm document root and target directory
+                ownership/permissions (typically <code>755</code> for folders,
+                <code>644</code> for files).</span
+              >
+            </label>
+          </li>
+          <li>
+            <label>
+              <input type="checkbox" class="check-item" />
+              <span
+                >Review recent entries in server/application error logs before
+                making blind configuration edits.</span
+              >
+            </label>
+          </li>
+          <li>
+            <label>
+              <input type="checkbox" class="check-item" />
+              <span
+                >Inspect <code>.htaccess</code> or virtual host rewrite rules
+                for conflicting redirects or syntax errors.</span
+              >
+            </label>
+          </li>
+          <li>
+            <label>
+              <input type="checkbox" class="check-item" />
+              <span
+                >Verify SSL/TLS certificate expiration dates, domain/SAN
+                coverage, and full certificate chain.</span
+              >
+            </label>
+          </li>
+          <li>
+            <label>
+              <input type="checkbox" class="check-item" />
+              <span
+                >Check for HTTPS redirect loops caused by conflicting server
+                rules, CMS URL settings, or proxy SSL modes.</span
+              >
+            </label>
+          </li>
+          <li>
+            <label>
+              <input type="checkbox" class="check-item" />
+              <span
+                >Confirm Let's Encrypt / ACME challenge reachability
+                (<code>/.well-known/acme-challenge/</code>) when renewals
+                fail.</span
+              >
+            </label>
+          </li>
+        </ul>
+        <button type="button" id="reset-btn" class="btn-secondary">
+          Reset Checklist
+        </button>
+      </section>
+
+      <section class="card" aria-labelledby="scenarios-heading">
+        <h2 id="scenarios-heading">3. Common Incident Playbooks</h2>
+        <div
+          class="scenario-buttons"
+          role="tablist"
+          aria-label="Incident playbooks"
+        >
+          <button
+            type="button"
+            class="scenario-btn active"
+            data-scenario="redirect"
+          >
+            Redirect Loop (ERR_TOO_MANY_REDIRECTS)
+          </button>
+          <button type="button" class="scenario-btn" data-scenario="htaccess">
+            500 / .htaccess &amp; Permissions
+          </button>
+          <button type="button" class="scenario-btn" data-scenario="ssl">
+            SSL / Let's Encrypt Renewal Issue
+          </button>
+        </div>
+        <div id="scenario-output" class="scenario-box" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
